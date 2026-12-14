@@ -1,0 +1,66 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useApp } from "@/components/Providers";
+
+export default function LoginPage() {
+    const { login } = useApp();
+    const router = useRouter();
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [show, setShow] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.includes("@")) return setError("Enter a valid email address.");
+    if (password.length < 6 )
+        return setError("password must be atleast 6 characters.");
+    setError("");
+    login(email);
+    router.push("/stock");
+    };
+
+    const input ="w-full rounded-md border border-grey-300 p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
+
+    return (
+        <main className="flex min-h-[80vh] items-center justify-center bg-orange-50 px-4">
+            <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
+                <div className="mb-6 text-center">
+                    <div className="text-4xl">🍽️</div>
+                    <h1 className="mt-2 text-2xl font-bold">Welcome back</h1>
+                    <p className="text-sm text-gray-600">Log in to place your orders</p>
+                </div>
+
+                <label className="mb-1 block text-sm font-medium">Email</label>
+                <input
+                   type="email"
+                   placeholder="you@eample.com"
+                   value={email}
+                   onChange={(e) => setEmail(e.target.value)}
+                   className={`${input} mb-4`}
+                />
+                 
+                <label className="mb-1 block text-sm font-medium">Password</label>
+                <div className="relative mb-4">
+                   <input
+                   type={show ? "text" : "password"}
+                   placeholder="At least 6 characters"
+                   value={password}
+                   onChange={(e) => setPassword(e.target.value)}
+                   className={input}
+                />
+                <button type="button" onClick={() =>  setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-orange-600">
+                    {show ? "Hide" : "Show"}
+                </button>
+                </div>
+                
+                {error && (
+                    <p className="mb-4 rounded-md bg-red-50 p-2 text-sm text-red-600">{error}</p>
+                )}
+                <button className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500"> Log in </button>
+            </form>
+        </main>
+    );
+}

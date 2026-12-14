@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+.dark .bg-white { background-color: #171717; }
+.dark .bg-orange-50 { background-color: #2a1c12; }
+.dark .bg-orange-100 { background-color: #3a2415; }
+.dark .bg-gray-200 { background-color: #333333; }
+.dark .bg-green-50,
+.dark .bg-green-100 { background-color: #14341f; }
+.dark .bg-red-50,
+.dark .bg-red-100 { background-color: #3b1717; }
+.dark .text-gray-900 { color: #ededed; }
+.dark .text-gray-700 { color: #d4d4d4; }
+.dark .text-gray-600 { color: #b0b0b0; }
+.dark .text-gray-500 { color: #9a9a9a; }
+.dark .text-green-700,
+.dark .text-green-800 { color: #86efac; }
+.dark .text.red-600,
+.dark .text-red-700 { color: #fca5a5; }
+.dark .text-orange-700 { color: #fdba74; }
+.dark .border,
+.dark .border-t,
+.dark .border-b,
+.dark .border-y,
+.dark .border-gray-300 { border-color: #333333; }
+.dark .border-orange-600 { border-color: #ea580c; }
+.dark .hover\:bg-orange-50:hover { border-color: #2a1c12; }
+.dark .bg-gradient-to-b {
+  background-image: linear-gradient(to bottom, #0a0a0a);
+}
+
+

@@ -16,13 +16,13 @@ export default function LoginPage() {
     e.preventDefault();
     if (!email.includes("@")) return setError("Enter a valid email address.");
     if (password.length < 6 )
-        return setError("password must be atleast 6 characters.");
+        return setError("Password must be at least 6 characters.");
     setError("");
     login(email);
     router.push("/stock");
     };
 
-    const input ="w-full rounded-md border border-grey-300 p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
+    const input ="w-full rounded-md border border-gray-300 p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
 
     return (
         <main className="flex min-h-[80vh] items-center justify-center bg-orange-50 px-4">
@@ -36,7 +36,7 @@ export default function LoginPage() {
                 <label className="mb-1 block text-sm font-medium">Email</label>
                 <input
                    type="email"
-                   placeholder="you@eample.com"
+                   placeholder="you@example.com"
                    value={email}
                    onChange={(e) => setEmail(e.target.value)}
                    className={`${input} mb-4`}

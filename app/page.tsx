@@ -22,13 +22,13 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-4xl px-6 py-14">
-        <h2 className=" mb-8 text center  text-2xl font-semibold">How it works</h2>
+        <h2 className="mb-8 text-center text-2xl font-semibold">How it works</h2>
         <div className="grid gap-6 sm:grid-cols-3">
           {steps.map((s) => (
             <div key={s.title} className="rounded-xl border p-6 text-center">
               <div className="text-4xl">{s.icon}</div>
               <h3 className="mt-3 font-semibold">{s.title}</h3>
-              <p className="text-sm text-grey-600">{s.desc}</p>
+              <p className="text-sm text-gray-600">{s.desc}</p>
             </div>
           ))}
         </div>

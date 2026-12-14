@@ -1,33 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+const THEME_EVENT = "theme-change";
+
+function subscribe(callback: () => void) {
+    window.addEventListener("storage", callback);
+    window.addEventListener(THEME_EVENT, callback);
+    return () => {
+        window.removeEventListener("storage", callback);
+        window.removeEventListener(THEME_EVENT, callback);
+    };
+}
+
+function getSnapshot() {
+    try {
+        return localStorage.getItem("theme") === "dark";
+    } catch {
+        return false;
+    }
+}
+
+function getServerSnapshot() {
+    return false;
+}
 
 export default function ThemeToogle() {
-    const [dark, setDark] = useState(false);
+    const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
     useEffect(() => {
-        let isDark = false;
-        try {
-            isDark = localStorage.getItem("theme") === "dark";
-        } catch {}
-        setDark(isDark);
-        document.documentElement.classList.toggle("dark", isDark);
-    }, []);
+        document.documentElement.classList.toggle("dark", dark);
+    }, [dark]);
 
     const toggle = () => {
         const next = !dark;
-        setDark(next);
-        document.documentElement.classList.toggle("dark", next);
         try {
             localStorage.setItem("theme", next ? "dark" : "light");
         } catch {}
+        window.dispatchEvent(new Event(THEME_EVENT));
     };
+
     return (
-    <button onClick={toggle} aria-label="Toggle theme" className="py-2 text-left hover:text-orange-400 md:py-0">
-        {dark ? "🔆 Light" : " 🌙 Dark"}
-    </button>
+        <button onClick={toggle} aria-label="Toggle theme" className="py-2 text-left hover:text-orange-400 md:py-0">
+            {dark ? "🔆 Light" : " 🌙 Dark"}
+        </button>
     );
-
 }
-
-

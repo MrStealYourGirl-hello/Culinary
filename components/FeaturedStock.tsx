@@ -12,13 +12,13 @@ export default function FeaturedStock() {
         <section className="bg-orange-50 px-6 py-14 text-gray-900">
             <h2 className="text-center text-2xl font-semibold">Available now</h2>
             <p className="mb-8 mt-1 text-center text-gray-700">
-                A quick look at what's in store.
+                A quick look at what&apos;s in store.
             </p>
 
             <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {items.map((item) => (
                     <div key={item.id} className="flex flex-col rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                        <div className="mbb-3 flex h-20 items-center justify-center rounded-lg bg-orange-50 text-4xl">
+                        <div className="mb-3 flex h-20 items-center justify-center rounded-lg bg-orange-50 text-4xl">
                             {item.emoji}
                         </div>
                         <h3 className="font-semibold">{item.name}</h3>

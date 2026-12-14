@@ -29,7 +29,7 @@ export default function StockPage() {
     return (
         <main className="mx-auto max-w-5xl px-6 py-10 text-gray-900">
             <h1 className="text-3xl font-bold">Items Available</h1>
-            <p className="mb-6 mt-1 text-grey-700"> Log in to add items to your order. </p>
+            <p className="mb-6 mt-1 text-gray-700"> Log in to add items to your order. </p>
 
             <input
                type="text"
@@ -52,7 +52,7 @@ export default function StockPage() {
             )}
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {stock.map((item) =>{
+                {filtered.map((item) =>{
                     const badge = stockBadge(item.quantity);
                     return (
                       <div key={item.id} className={`flex flex-col rounded-xl border bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md ${item.quantity === 0 ? "opacity-60" : ""}`}>

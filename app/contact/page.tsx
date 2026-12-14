@@ -15,7 +15,7 @@ export default function ContactPage() {
     return (
         <main className="mx-auto max-w-xl px-6 py-12 text-green-900">
             <h1 className="text-3xl font-bold">Contact us</h1>
-            <p className="mt-2 text-gay-700">
+            <p className="mt-2 text-gray-700">
                 🚩 2199 Minning Quaters, Jos, Plateau State
                 <br />
                 📞 +234 000 000 0000
@@ -23,7 +23,7 @@ export default function ContactPage() {
 
             {sent ? (
                 <p className="mt-6 rounded-md bg-green-50 p-4 text-green-700">
-                    ✅ Thanks! We'll get back to you soon.
+                    ✅ Thanks! We&apos;ll get back to you soon.
                 </p>
             ) : (
                 <form onSubmit={handleSubmit} className="mt-6 grid gap-4">

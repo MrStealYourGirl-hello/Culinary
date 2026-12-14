@@ -85,11 +85,7 @@ export default function OrdersPage() {
                                 +
                             </button>
                             <span className="w-16 text-right font-semibold">
-                                <div className="flex items-center gap-3">
-                                <span className="text-3xl">{l.item.emoji}</span>
-                            </div>
-                            <p className="font-medium">{l.item.name}</p>
-                               ₦{l.item.price * l.qty}
+                                ₦{l.item.price * l.qty}
                             </span>
                             <button onClick={() => removeFromCart(l.item.id)} className="text-sm text-red-600 hover:underline">
                                 Remove

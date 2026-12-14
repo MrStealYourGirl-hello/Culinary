@@ -9,8 +9,8 @@ const input = "w-full rounded-md border border-gray-300 bg-white p-2 text-sm tex
 export default function AdminStockList() {
     const { stock, updateStock, deleteStock } = useApp();
     const [editId, setEditId] = useState<number | null>(null);
-    const [confirmID, SetConfirmId] = useState<number | null>(null);
-    const [error, SetError] = useState(" ");
+    const [confirmId, setConfirmId] = useState<number | null>(null);
+    const [error, setError] = useState("");
     const [form, setForm] = useState({
         name: "",
         emoji: "",
@@ -20,8 +20,8 @@ export default function AdminStockList() {
     });
 
     const startEdit = (i: Item) => {
-        SetConfirmId(null);
-        SetError("");
+        setConfirmId(null);
+        setError("");
         setEditId(i.id);
         setForm({
             name: i.name,
@@ -36,10 +36,10 @@ export default function AdminStockList() {
         const quantity = Number(form.quantity);
         const price = Number(form.price);
         if (!form.name.trim() || !form.category.trim())
-            return SetError("Name and category are required.");
+            return setError("Name and category are required.");
         if (!Number.isInteger(quantity) || quantity < 0)
-            return SetError("Quantity must be a whole number, 0 or more.");
-        if (!(price > 0)) return SetError("Price must be greater than 0.");
+            return setError("Quantity must be a whole number, 0 or more.");
+        if (!(price > 0)) return setError("Price must be greater than 0.");
 
         updateStock(id, {
             name: form.name.trim(),
@@ -65,7 +65,7 @@ export default function AdminStockList() {
             {stock.map((i) =>
                editId === i.id ? (
                 <div key={i.id} className="mb-3 rounded-xl border bg-white p-4 shadow-sm">
-                    <div className="grid gap-3 sm:grid-cols">
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                         <input
                            className={input}
                            placeholder="Name"
@@ -127,16 +127,16 @@ export default function AdminStockList() {
                         </p>
                     </div>
                     <div className="flex items-center gap-3 text-sm">
-                        {confirmID === i.id ? (
+                        {confirmId === i.id ? (
                             <>
                               <span className="text-gray-700">Delete?</span>
                               <button onClick={() => {
-                                deleteStock(i.id),
-                                SetConfirmId(null);
+                                deleteStock(i.id);
+                                setConfirmId(null);
                               }} className="rounded-md bg-red-600 px-3 py-1 text-white hover:bg-red-500">
                                 Yes
                               </button>
-                              <button onClick={() => SetConfirmId(null)} className="rounded-md border px-3 py-1 hover:bg-orange-50">
+                              <button onClick={() => setConfirmId(null)} className="rounded-md border px-3 py-1 hover:bg-orange-50">
                                 No
                               </button>
                             </>
@@ -145,7 +145,7 @@ export default function AdminStockList() {
                               <button onClick={() => startEdit(i)} className="text-orange-600 hover:underline">
                                 Edit
                               </button>
-                              <button onClick={() => SetConfirmId(i.id)} className="text-red-600 hover:underline">
+                              <button onClick={() => setConfirmId(i.id)} className="text-red-600 hover:underline">
                                 Delete
                               </button>
                             </>

@@ -14,7 +14,7 @@ export default function Navbar() {
 
 
     return (
-        <nav className="sticky top-0 z-10 bg-neutral-900 px-6 py-4 text-white shadwow">
+        <nav className="sticky top-0 z-10 bg-neutral-900 px-6 py-4 text-white shadow">
             <div className="relative mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
                <Link href="/" onClick={close} className="text-xl font-bold text-orange-400"> 🍽️ Catering Service</Link>
 
@@ -42,7 +42,7 @@ export default function Navbar() {
                     <button onClick={() => {
                         logout();
                         close();
-                    }} className="{`${link} text-left`}">
+                    }} className={`${link} text-left`}>
                         Logout 
                     </button>
                   ) : (

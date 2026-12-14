@@ -54,21 +54,21 @@ export default function AdminPage() {
       setPrice("");
     };
 
-    const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 rext-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
+    const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
     const categories = Array.from(new Set(stock.map((i) => i.category)));
 
     return (
         <main className="mx-auto max-w-2xl px-6 py-10 text-gray-900">
             <h1 className="text-3xl font-bold">Admin: Add Stock</h1>
 
-            <form onSubmit={handleSubmit} className="mt-6 grid gap-4 rounded-xl border bg-white p-6 shadown-sm">
+            <form onSubmit={handleSubmit} className="mt-6 grid gap-4 rounded-xl border bg-white p-6 shadow-sm">
                 <div>
                     <label className="mb-1 block text-sm font-medium">Item name</label>
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Pizza (whole)"
-                      className="{input}"
+                      className={input}
                     />
                 </div>
 
@@ -78,7 +78,7 @@ export default function AdminPage() {
                     <input
                       value={emoji}
                       onChange={(e) => setEmoji(e.target.value)}
-                      className="{input}"
+                      className={input}
                     />
                   </div>
                   <div>

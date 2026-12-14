@@ -6,7 +6,7 @@ export default function NotFound() {
             <div className="text-6xl">🍥</div>
             <h1 className="mt-4 text-3xl font-bold">Page not found</h1>
             <p className="mt-2 text-gray-700">
-                This page is not on the menu. Let's get you back.
+                This page is not on the menu. Let&apos;s get you back.
             </p>
             <div className="mt-6 flex justify-center gap-3">
                 <Link href="/" className="rounded-md bg-orange-600 px-5 py-2.5 font-medium text-white hover:bg-orange-500">

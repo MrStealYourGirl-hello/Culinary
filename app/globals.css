@@ -38,7 +38,7 @@ body {
 .dark .text-gray-500 { color: #9a9a9a; }
 .dark .text-green-700,
 .dark .text-green-800 { color: #86efac; }
-.dark .text.red-600,
+.dark .text-red-600,
 .dark .text-red-700 { color: #fca5a5; }
 .dark .text-orange-700 { color: #fdba74; }
 .dark .border,
@@ -47,9 +47,9 @@ body {
 .dark .border-y,
 .dark .border-gray-300 { border-color: #333333; }
 .dark .border-orange-600 { border-color: #ea580c; }
-.dark .hover\:bg-orange-50:hover { border-color: #2a1c12; }
+.dark .hover\:bg-orange-50:hover { background-color: #2a1c12; }
 .dark .bg-gradient-to-b {
-  background-image: linear-gradient(to bottom, #0a0a0a);
+  background-image: linear-gradient(to bottom, #0a0a0a, #0a0a0a);
 }
 
 

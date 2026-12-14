@@ -25,7 +25,7 @@ const inCart = cart.find((l) => l.item.id === item.id)?.qty ?? 0;
 const maxed = inCart >= item.quantity;
 
     return (
-        <button onClick={() => addToCart(item)} disabled={maxed} className="w-full rounded-md bg-orange-600 py-2 text-sm font-medium text-white hover:bg-orange-500 disabled:cusor-not-allowed disabled:opacity-50">
+        <button onClick={() => addToCart(item)} disabled={maxed} className="w-full rounded-md bg-orange-600 py-2 text-sm font-medium text-white hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-50">
             {maxed ? "Max in order" : inCart > 0 ? `Add more (${inCart} in order)` : "Add to order"}
         </button>
     );

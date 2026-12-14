@@ -11,7 +11,7 @@ export default function AboutPage() {
                     { icon: "🚀", title: "Fast", desc: "Order in minutes." },
                     { icon: "🤝", title: "Reliable", desc: "Built for you." },
                 ].map((v) => (
-                    <div key={v.title} className="rounded-xl border bg-white p-5 text-center shadown-sm">
+                    <div key={v.title} className="rounded-xl border bg-white p-5 text-center shadow-sm">
                         <div className="text-3xl">{v.icon}</div>
                         <h3 className="mt-2 font-semibold">{v.title}</h3>
                         <p className="text-sm text-gray-600">{v.desc}</p>

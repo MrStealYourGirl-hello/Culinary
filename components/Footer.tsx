@@ -27,7 +27,7 @@ const socials = [
        icon: (
           <svg {...iconProps}>
             <path d="M4 4l11.7 16H20L8.3 4z" />
-            <path d="M4 2016.8-6.8M13.2 10.8L20 4" />
+            <path d="M4 20l6.8-6.8M13.2 10.8L20 4" />
          </svg>
     ),
 },
@@ -71,7 +71,7 @@ export default function Footer() {
                             <a
                              key={s.name} 
                              href={s.href}
-                             target="blank"
+                             target="_blank"
                              rel="noopener noreferrer"
                              aria-label={s.name}
                              className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-800 text-white transition hover:bg-orange-600"
@@ -80,7 +80,8 @@ export default function Footer() {
                              </a>
                         ))}
                     </div>
-                    <div>
+                </div>
+                <div>
                         <h4 className="font-semibold text-white">Quick links</h4>
                         <ul className="mt-3 space-y-2 text-sm">
                             <li>
@@ -107,13 +108,12 @@ export default function Footer() {
                             <li>🚩 2199 Minning Quarters, Jos, Plateau State</li>
                             <li>
                                 📞{" "}
-                                 <a href="tel: +234000000000" className="hover-text-orange-400">
+                                 <a href="tel:+2340000000000" className="hover:text-orange-400">
                                     +234 000 000 0000
                                  </a>
                             </li>
                         </ul>
                     </div>
-                </div>
             </div>
              <div className="border-t border-neutral-800 py-4 text-center text-xs text-gray-400">
                     © 2026 Catering Service. All rights reserved.

@@ -27,6 +27,7 @@ export default function OrdersPage() {
     }
 
     const total = cart.reduce((sum, l) => sum + l.item.price * l.qty, 0);
+    const myOrders = orders.filter((o) => o.customer === user);
 
     return (
         <main className="mx-auto max-w-2xl px-6 py-10 text-gray-900">
@@ -37,6 +38,9 @@ export default function OrdersPage() {
                     <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-gray-900 shadow-xl" onClick={(e) => e.stopPropagation()}>
                         <div className="text-center text-4xl">✅</div>
                         <h2 className="mt-2 text-center text-xl font-bold">Order confirmed!</h2>
+                        <p className="mt-1 text-center text-orange-600 font-bold">
+                            Thank you for choosing Catering Service 🍽️
+                        </p>
                         <p className="text-center text-sm text-gray-600">{confirmed.date}</p>
                         <div className="my-4 border-y py-3 text-sm">
                             {confirmed.lines.map((l) => (
@@ -105,10 +109,10 @@ export default function OrdersPage() {
         )}
 
         <h2 className="mb-3 mt-10 text-xl font-semibold">Past Orders</h2>
-        {orders.length === 0 && (
+        {myOrders.length === 0 && (
             <p className="text-gray-600">No orders yet.</p>
         )}
-        {orders.map((o) => (
+        {myOrders.map((o) => (
             <div key={o.id} className="mb-3 rounded-xl border bg-white p-4 shadow-sm">
                 <div className="flex justify-between text-sm text-gray-600">
                     <span>{o.date}</span>

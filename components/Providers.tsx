@@ -4,8 +4,32 @@ import { createContext, useContext, useRef, useState, useSyncExternalStore } fro
 import { stock as initialStock, type Item } from "@/data/stock";
 
 export type CartLine = { item: Item; qty: number };
+export type OrderStatus = "Pending" | "Confirmed" | "Preparing" | "Delivered";
+export const ORDER_STATUSES: OrderStatus[] = [
+    "Pending",
+    "Confirmed",
+    "Preparing",
+    "Delivered",    
+];
+
+export const STATUS_STYLES: Record<OrderStatus, string> = {
+    "Pending": "bg-yellow-100 text-yellow-800",
+    "Confirmed": "bg-blue-100 text-blue-700",
+    "Preparing": "bg-green-100 text-green-700",
+    "Delivered": "bg-purple-100 text-purple-700",
+};
+
+export type Delivery = {
+    eventDate: string;
+    address: string;
+    phone: string;
+    notes: string;
+};
+
 export type Order = {
     id: number;
+    customer: string;
+    seen: boolean;
     lines: CartLine[];
     total: number;
     date: string;
@@ -40,7 +64,11 @@ function getSnapshot(): PersistedState {
                 user: d.user ?? null,
                 stock: d.stock ?? initialStock,
                 cart: d.cart ?? [],
-                orders: d.orders ?? [],
+                orders: (d.orders ?? []).map((o: Order) => ({
+                    ...o,
+                    customer: o.customer ?? "unknown",
+                    seen: o.seen ?? true,
+                })),
             };
             return stateCache;
         }
@@ -82,6 +110,7 @@ type AppState = {
     isAdmin: boolean;
     login: (email: string) => void;
     logout: () => void;
+    markOrdersSeen: () => void;
     stock: Item[];
     addStock: (data: Omit<Item, "id">) => void;
     cart: CartLine[];
@@ -124,7 +153,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
     const logout = () => {
         updateStore((prev) => ({ ...prev, user: null, cart: [] }));
-        notify("Logged out");
+        notify("Thanks for Visiting Catering Service. See you soon!");
     };
 
     const addStock = (data: Omit<Item, "id">) => {
@@ -203,10 +232,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         const total = current.cart.reduce((sum, l) => sum + l.item.price * l.qty, 0);
         const order: Order = {
             id: Date.now(),
+            customer: current.user ?? "unknown",
+            seen: false,
             lines: current.cart,
             total,
             date: new Date().toLocaleString(),
         };
+
         updateStore((prev) => ({
             ...prev,
             orders: [order, ...prev.orders],
@@ -219,6 +251,12 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         return order;
     };
 
+    const markOrdersSeen = () => 
+            updateStore((prev) => ({
+                ...prev,
+                orders: prev.orders.map((o) => ({ ...o, seen: true})),
+            }));
+
     return (
         <AppContext.Provider
             value={{
@@ -226,6 +264,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 isAdmin,
                 login,
                 logout,
+                markOrdersSeen,
                 stock,
                 addStock,
                 updateStock,

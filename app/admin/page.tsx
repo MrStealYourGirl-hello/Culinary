@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/Providers";
 import AdminStockList from "@/components/AdminStockList";
+import AdminOrders from "@/components/AdminOrders";
 
 export default function AdminPage() {
     const { isAdmin, stock, addStock } = useApp();
@@ -19,7 +20,7 @@ export default function AdminPage() {
         return (
             <main className="p-8 text-gray-900">
                 <p>
-                    Unauthorized acccess, admins only. Go back{" "}
+                    Unauthorized access, admins only. Go back{" "}
                     <Link href="/" className="underline">home</Link>.
                 </p>
             </main>
@@ -60,6 +61,7 @@ export default function AdminPage() {
     return (
         <main className="mx-auto max-w-2xl px-6 py-10 text-gray-900">
             <h1 className="text-3xl font-bold">Admin: Add Stock</h1>
+            <AdminOrders />
 
             <form onSubmit={handleSubmit} className="mt-6 grid gap-4 rounded-xl border bg-white p-6 shadow-sm">
                 <div>

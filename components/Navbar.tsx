@@ -6,12 +6,13 @@ import Link from "next/link";
 import { useApp } from "./Providers";
 
 export default function Navbar() {
-    const { user, isAdmin, logout, cart } = useApp();
+    const { user, isAdmin, logout, cart, orders } = useApp();
+    const newOrders = orders.filter((o) => !o.seen).length;
     const [open, setOpen] = useState(false);
     const count = cart.reduce((sum, l) => sum + l.qty, 0);
     const close = () => setOpen(false);
     const link = "block py-2 hover:text-orange-400 md:py-0";
-
+    
 
     return (
         <nav className="sticky top-0 z-10 bg-neutral-900 px-6 py-4 text-white shadow">
@@ -35,6 +36,11 @@ export default function Navbar() {
                   {isAdmin && (
                     <Link href="/admin" onClick={close} className={link}>
                         Admin
+                        {newOrders > 0 && (
+                            <span className="ml-1 rounded-full bg-orange-600 px-2 py-0.5 text-xs">
+                                {newOrders}
+                            </span>
+                        )}
                     </Link>
                   )}
                   <ThemeToogle />

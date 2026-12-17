@@ -5,6 +5,7 @@ import { stock as initialStock, type Item } from "@/data/stock";
 
 export type CartLine = { item: Item; qty: number };
 export type OrderStatus = "Pending" | "Confirmed" | "Preparing" | "Delivered";
+
 export const ORDER_STATUSES: OrderStatus[] = [
     "Pending",
     "Confirmed",
@@ -30,6 +31,8 @@ export type Order = {
     id: number;
     customer: string;
     seen: boolean;
+    status: OrderStatus;
+    delivery: Delivery;
     lines: CartLine[];
     total: number;
     date: string;
@@ -37,11 +40,20 @@ export type Order = {
 
 const ADMIN_EMAIL = "admin@catering.com";
 
+export type Account = { name: string; email: string; password: string };
+
+const ADMIN_ACCOUNT: Account = {
+    name: "Admin",
+    email: ADMIN_EMAIL,
+    password: "admin123",
+}
+
 type PersistedState = {
     user: string | null;
     stock: Item[];
     cart: CartLine[];
     orders: Order[];
+    accounts: Account[];
 };
 
 const DEFAULT_STATE: PersistedState = {
@@ -49,6 +61,7 @@ const DEFAULT_STATE: PersistedState = {
     stock: initialStock,
     cart: [],
     orders: [],
+    accounts: [ADMIN_ACCOUNT],
 };
 
 let stateCache: PersistedState | null = null;
@@ -64,10 +77,21 @@ function getSnapshot(): PersistedState {
                 user: d.user ?? null,
                 stock: d.stock ?? initialStock,
                 cart: d.cart ?? [],
+                accounts:
+                    Array.isArray(d.accounts) && d.accounts.length > 0
+                        ? d.accounts
+                        : [ADMIN_ACCOUNT],
                 orders: (d.orders ?? []).map((o: Order) => ({
                     ...o,
                     customer: o.customer ?? "unknown",
                     seen: o.seen ?? true,
+                    status: o.status ?? "Pending",
+                    delivery: o.delivery ?? { 
+                        eventDate: "",
+                        address: "",
+                        phone: "",
+                        notes: "",
+                    },
                 })),
             };
             return stateCache;
@@ -108,7 +132,8 @@ function updateStore(updater: (prev: PersistedState) => PersistedState) {
 type AppState = {
     user: string | null;
     isAdmin: boolean;
-    login: (email: string) => void;
+    login: (email: string, password: string) => string | null;
+    register: (name: string, email: string, password: string) => string | null;
     logout: () => void;
     markOrdersSeen: () => void;
     stock: Item[];
@@ -117,7 +142,8 @@ type AppState = {
     addToCart: (item: Item) => void;
     removeFromCart: (id: number) => void;
     orders: Order[];
-    placeOrder: () => Order | null;
+    placeOrder: (delivery: Delivery) => Order | null;
+    updateOrderStatus: (id: number, status: OrderStatus) => void;
     updateQty: (id: number, delta: number) => void;
     updateStock: (id: number, data: Omit<Item, "id">) => void;
     deleteStock: (id: number) => void;
@@ -148,8 +174,32 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
     const isAdmin = user === ADMIN_EMAIL;
 
-    const login = (email: string) =>
-        updateStore((prev) => ({ ...prev, user: email.trim().toLowerCase() }));
+    const login = (email: string, password: string): string | null => {
+        const e = email.trim().toLowerCase();
+        const account = getSnapshot().accounts.find((a) => a.email === e);
+        if (!account || account.password !== password)
+            return "Incorrect email or password."
+        updateStore((prev) => ({ ...prev, user: e }));
+        return null;
+    };
+
+    const register = (
+        name: string,
+        email: string,
+        password: string
+     ): string | null => {
+        const e = email.trim().toLowerCase();
+        if (getSnapshot().accounts.some((a) => a.email === e))
+            return "An account with this email already exists.";
+        updateStore((prev) => ({
+            ...prev,
+            user: e,
+            accounts: [...prev.accounts, { name: name.trim(), email: e, password }],
+        }));
+        return null;
+    };
+    
+     
 
     const logout = () => {
         updateStore((prev) => ({ ...prev, user: null, cart: [] }));
@@ -226,7 +276,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         }));
     };
 
-    const placeOrder = (): Order | null => {
+    const placeOrder = (delivery: Delivery): Order | null => {
         const current = getSnapshot();
         if (current.cart.length === 0) return null;
         const total = current.cart.reduce((sum, l) => sum + l.item.price * l.qty, 0);
@@ -234,6 +284,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             id: Date.now(),
             customer: current.user ?? "unknown",
             seen: false,
+            status: "Pending",
+            delivery,
             lines: current.cart,
             total,
             date: new Date().toLocaleString(),
@@ -257,14 +309,23 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 orders: prev.orders.map((o) => ({ ...o, seen: true})),
             }));
 
+    const updateOrderStatus = (id: number, status: OrderStatus) => {
+        updateStore((prev) => ({
+            ...prev,
+            orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)),
+        }));
+    }
+
     return (
         <AppContext.Provider
             value={{
                 user,
                 isAdmin,
                 login,
+                register,
                 logout,
                 markOrdersSeen,
+                updateOrderStatus,
                 stock,
                 addStock,
                 updateStock,

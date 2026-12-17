@@ -44,6 +44,13 @@ export default function Navbar() {
                     </Link>
                   )}
                   <ThemeToogle />
+
+                  {!user && (
+                    <Link href="/signup" onClick={close} className={link}>
+                        Sign up
+                    </Link>
+                  )}
+
                   {user ? (
                     <button onClick={() => {
                         logout();

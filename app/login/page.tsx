@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";  
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/Providers";
+
+const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
 
 export default function LoginPage() {
     const { login } = useApp();
@@ -15,18 +18,17 @@ export default function LoginPage() {
     const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@")) return setError("Enter a valid email address.");
-    if (password.length < 6 )
-        return setError("Password must be at least 6 characters.");
-    setError("");
-    login(email);
+    if (!password)
+        return setError("Enter your password.");
+    const err = login(email, password);
+    if (err) return setError(err);
     router.push("/stock");
     };
 
-    const input ="w-full rounded-md border border-gray-300 p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
 
     return (
         <main className="flex min-h-[80vh] items-center justify-center bg-orange-50 px-4">
-            <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
+            <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl bg-white p-8 text-gray-900 shadow-lg">
                 <div className="mb-6 text-center">
                     <div className="text-4xl">🍽️</div>
                     <h1 className="mt-2 text-2xl font-bold">Welcome back</h1>
@@ -46,7 +48,7 @@ export default function LoginPage() {
                 <div className="relative mb-4">
                    <input
                    type={show ? "text" : "password"}
-                   placeholder="At least 6 characters"
+                   placeholder="Your password"
                    value={password}
                    onChange={(e) => setPassword(e.target.value)}
                    className={input}
@@ -60,6 +62,13 @@ export default function LoginPage() {
                     <p className="mb-4 rounded-md bg-red-50 p-2 text-sm text-red-600">{error}</p>
                 )}
                 <button className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500"> Log in </button>
+
+                <p className="mt-4 text-center text-sm text-gray-700">
+                    New here?{" "}
+                    <Link href="/signup" className="font-medium text-orange-600 underline">
+                      Create an account
+                    </Link>
+                </p>
             </form>
         </main>
     );

@@ -7,7 +7,10 @@ const LOW_STOCK_LIMIT = 5;
 export default function AdminDashboard() {
     const { orders, stock } = useApp();
 
-    const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
+    const totalSales = orders
+       .filter((o) => o.status !== "Cancelled")
+       .reduce((sum, o) => sum + o.total, 0);
+       
     const pending = orders.filter((o) => o.status === "Pending").length;
     const lowStock  = stock
       .filter((i) => i.quantity < LOW_STOCK_LIMIT)

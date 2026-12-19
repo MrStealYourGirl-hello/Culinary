@@ -38,6 +38,7 @@ function OrderCard({ o, isNew }: { o: Order; isNew?: boolean }) {
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[o.status]}`}>
                     {o.status}
                 </span>
+                {o.status !== "Cancelled" && (
                 <select 
                 value={o.status}
                 onChange={(e) => updateOrderStatus(o.id, e.target.value as OrderStatus)}
@@ -47,6 +48,7 @@ function OrderCard({ o, isNew }: { o: Order; isNew?: boolean }) {
                     <option key={s} value={s}>{s}</option>
                    ))}
                 </select>
+                )}
             </div>
         </div>
     );

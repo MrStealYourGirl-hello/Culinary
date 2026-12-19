@@ -4,6 +4,7 @@ import ThemeToogle from "./ThemeToogle";
 import { useState } from "react";
 import Link from "next/link";
 import { useApp } from "./Providers";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
     const { user, isAdmin, logout, cart, orders } = useApp();
@@ -43,6 +44,14 @@ export default function Navbar() {
                         )}
                     </Link>
                   )}
+                  {user && !isAdmin && (
+                    <Link href="/history" onClick={close} className={link}>
+                        History
+                    </Link>
+                  )}
+                  {user && <NotificationBell />}
+
+                  
                   <ThemeToogle />
 
                   {!user && (

@@ -4,13 +4,14 @@ import { createContext, useContext, useRef, useState, useSyncExternalStore } fro
 import { stock as initialStock, type Item } from "@/data/stock";
 
 export type CartLine = { item: Item; qty: number };
-export type OrderStatus = "Pending" | "Confirmed" | "Preparing" | "Delivered";
+export type OrderStatus = "Pending" | "Confirmed" | "Preparing" | "Delivered" | "Cancelled";
 
 export const ORDER_STATUSES: OrderStatus[] = [
     "Pending",
     "Confirmed",
     "Preparing",
-    "Delivered",    
+    "Delivered",
+    "Cancelled",    
 ];
 
 export const STATUS_STYLES: Record<OrderStatus, string> = {
@@ -18,6 +19,7 @@ export const STATUS_STYLES: Record<OrderStatus, string> = {
     "Confirmed": "bg-blue-100 text-blue-700",
     "Preparing": "bg-green-100 text-green-700",
     "Delivered": "bg-purple-100 text-purple-700",
+    "Cancelled": "bg-red-100 text-red-700",
 };
 
 export type Delivery = {
@@ -38,6 +40,16 @@ export type Order = {
     date: string;
 };
 
+export type AppNotification = {
+    id: number;
+    to: string;
+    message: string;
+    date: string;
+    read: boolean;
+};
+
+export const orderRef = (id: number) => `ORD-${String(id).slice(-6)}`;
+
 const ADMIN_EMAIL = "admin@catering.com";
 
 export type Account = { name: string; email: string; password: string };
@@ -48,13 +60,48 @@ const ADMIN_ACCOUNT: Account = {
     password: "admin123",
 }
 
+const STATUS_MESSAGES: Record<OrderStatus, string> = {
+    Pending: "is now pending",
+    Confirmed: "has been confirmed ✅",
+    Preparing: "is being prepared 👩‍🍳",
+    Delivered: "has been delivered 🎉",
+    Cancelled: "was cancelled",
+};
+
 type PersistedState = {
     user: string | null;
     stock: Item[];
     cart: CartLine[];
     orders: Order[];
     accounts: Account[];
+    notifications: AppNotification[];
 };
+
+function restoreStock(stock: Item[], order: Order): Item[] {
+    return stock.map((s) => {
+        const line = order.lines.find((l) => l.item.id === s.id);
+        return line ? { ...s, quantity: s.quantity + line.qty} : s;
+    });
+}
+
+function PushNote(
+    list: AppNotification[],
+    to: string,
+    message: string
+) : AppNotification[] {
+    return [
+        {
+            id: Date.now() + Math.random(),
+            to,
+            message,
+            date: new Date().toLocaleString(),
+            read: false,
+        },
+        ...list,
+    ];
+}
+
+
 
 const DEFAULT_STATE: PersistedState = {
     user: null,
@@ -62,6 +109,7 @@ const DEFAULT_STATE: PersistedState = {
     cart: [],
     orders: [],
     accounts: [ADMIN_ACCOUNT],
+    notifications: [],
 };
 
 let stateCache: PersistedState | null = null;
@@ -81,6 +129,7 @@ function getSnapshot(): PersistedState {
                     Array.isArray(d.accounts) && d.accounts.length > 0
                         ? d.accounts
                         : [ADMIN_ACCOUNT],
+                notifications: d.notifications ?? [],
                 orders: (d.orders ?? []).map((o: Order) => ({
                     ...o,
                     customer: o.customer ?? "unknown",
@@ -147,6 +196,9 @@ type AppState = {
     updateQty: (id: number, delta: number) => void;
     updateStock: (id: number, data: Omit<Item, "id">) => void;
     deleteStock: (id: number) => void;
+    notifications: AppNotification[];
+    markNotificationsRead: () => void;
+    cancelOrder: (id: number) => void;
 };
 
 const AppContext = createContext<AppState | null>(null);
@@ -158,7 +210,7 @@ export function useApp() {
 }
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-    const { user, stock, cart, orders } = useSyncExternalStore(
+    const { user, stock, cart, orders, notifications } = useSyncExternalStore(
         subscribe,
         getSnapshot,
         getServerSnapshot
@@ -310,11 +362,54 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             }));
 
     const updateOrderStatus = (id: number, status: OrderStatus) => {
+        updateStore((prev) => {
+            const target = prev.orders.find((o) => o.id === id);
+            if (!target || target.status === status || target.status === "Cancelled")
+                return prev;
+            return {
+                ...prev,
+                orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)),
+                stock:
+                    status === "Cancelled" ? restoreStock(prev.stock, target) : prev.stock,
+                notifications: PushNote(
+                    prev.notifications,
+                    target.customer,
+                    `Order ${orderRef(id)} ${STATUS_MESSAGES[status]}`
+                ),
+            };
+        });
+    };
+
+    const cancelOrder = (id: number) =>
+        updateStore((prev) => {
+            const target = prev.orders.find((o) => o.id === id);
+            if (
+                !target ||
+                target.status !== "Pending" ||
+                target.customer !== prev.user
+            )
+                return prev;
+            return {
+                ...prev,
+                orders: prev.orders.map((o) =>
+                    o.id === id ? { ...o, status: "Cancelled" as OrderStatus, seen: false } : o
+                ),
+                stock: restoreStock(prev.stock, target),
+                notifications: PushNote(
+                    prev.notifications,
+                    ADMIN_EMAIL,
+                    `${target.customer} cancelled order ${orderRef(id)}`
+                ),
+            };
+        });
+
+    const markNotificationsRead = () =>
         updateStore((prev) => ({
             ...prev,
-            orders: prev.orders.map((o) => (o.id === id ? { ...o, status } : o)),
+            notifications: prev.notifications.map((n) =>
+                n.to === prev.user ? { ...n, read: true } : n
+            ),
         }));
-    }
 
     return (
         <AppContext.Provider
@@ -336,6 +431,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 orders,
                 placeOrder,
                 updateQty,
+                notifications,
+                markNotificationsRead,
+                cancelOrder,
             }}
         >
             {children}

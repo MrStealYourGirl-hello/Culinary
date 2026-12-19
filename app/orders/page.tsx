@@ -6,13 +6,14 @@ import { useApp, STATUS_STYLES, type Order } from "@/components/Providers";
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500 ";
 export default function OrdersPage() {
-    const { user, cart, updateQty, removeFromCart, placeOrder, orders } = useApp();
+    const { user, cart, updateQty, removeFromCart, placeOrder, orders, cancelOrder } = useApp();
     const [confirmed, setConfirmed] = useState<Order | null>(null);
     const [eventDate, setEventDate] = useState("");
     const [address, setAddress] = useState("");
     const [phone, setPhone] = useState("");
     const [notes, setNotes] = useState("");
     const [error, setError] = useState("");
+    const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
 
         if (!user) {
         return (
@@ -87,6 +88,10 @@ export default function OrdersPage() {
                             <p>🚩 {confirmed.delivery.address}</p>
                             <p>📞 {confirmed.delivery.phone}</p>
                         </div>
+
+                        <Link href={`/receipt/${confirmed.id}`} className="mb-2 block text-center text-sm text-orange-600 underline">
+                            🧾 View receipt
+                        </Link>
 
                         <button onClick={() => setConfirmed(null)} className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500">
                             Done
@@ -213,8 +218,42 @@ export default function OrdersPage() {
                         </span>
                     ))}
                 </div>
+                <div className="mt-3 flex items-center gap-4 text-sm">
+                    <Link href={`/receipt/${o.id}`} className="text-orange-600 hover:underline">
+                        🧾 Receipt
+                    </Link>
+                    {o.status === "Pending" && (
+                        confirmCancelId === o.id ? (
+                            <span className="flex items-center gap-2">
+                                Cancel this order?
+                                <button
+                                    onClick={() => {
+                                        cancelOrder(o.id);
+                                        setConfirmCancelId(null);
+                                    }}
+                                    className="rounded-md bg-red-600 px-3 py-1 text-white hover:bg-red-500"
+                                >
+                                    Yes
+                                </button>
+                                <button
+                                    onClick={() => setConfirmCancelId(null)}
+                                    className="rounded-md border px-3 py-1 hover:bg-red-50"
+                                >
+                                    No
+                                </button>
+                            </span>
+                        ) : (
+                            <button
+                                onClick={() => setConfirmCancelId(o.id)}
+                                className="text-red-600 hover:underline"
+                            >
+                                Cancel order
+                            </button>
+                        )
+                    )}
+                </div>
             </div>
         ))}
-     </main>
+         </main>
     );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useApp, orderRef, STATUS_STYLES } from "@/components/Providers";
+import OrderProgress from "@/components/OrderProgress";
 
 export default function ReceiptPage() {
     const { id } = useParams<{ id: string }>();
@@ -55,6 +56,10 @@ export default function ReceiptPage() {
                             {order.status}
                         </span>
                     </p>
+                </div>
+
+                <div className="no-print border-b pb-4">
+                    <OrderProgress status={order.status} />
                 </div>
 
                 {order.delivery.eventDate && (

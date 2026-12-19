@@ -99,6 +99,11 @@ export default function Footer() {
                                     Stock
                                 </Link>
                             </li>
+                            <li>
+                                <Link href="/packages" className="hover:text-orange-400">
+                                    Event Packages
+                                </Link>
+                            </li>
                         </ul>
                     </div>
 

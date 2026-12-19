@@ -52,7 +52,13 @@ export const orderRef = (id: number) => `ORD-${String(id).slice(-6)}`;
 
 const ADMIN_EMAIL = "admin@catering.com";
 
-export type Account = { name: string; email: string; password: string };
+export type Account = {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+    address?: string;
+};
 
 const ADMIN_ACCOUNT: Account = {
     name: "Admin",
@@ -180,15 +186,20 @@ function updateStore(updater: (prev: PersistedState) => PersistedState) {
 
 type AppState = {
     user: string | null;
+    currentAccount: Account | null;
     isAdmin: boolean;
     login: (email: string, password: string) => string | null;
     register: (name: string, email: string, password: string) => string | null;
+    updateProfile: (data: { name: string; phone: string; address: string }) => string | null;
+    changePassword: (currentPassword: string, newPassword: string) => string | null;
     logout: () => void;
     markOrdersSeen: () => void;
     stock: Item[];
     addStock: (data: Omit<Item, "id">) => void;
     cart: CartLine[];
     addToCart: (item: Item) => void;
+    addPackageToCart: (entries: { itemId: number; qty: number }[]) => void;
+    reorder: (order: Order) => void;
     removeFromCart: (id: number) => void;
     orders: Order[];
     placeOrder: (delivery: Delivery) => Order | null;
@@ -198,6 +209,8 @@ type AppState = {
     deleteStock: (id: number) => void;
     notifications: AppNotification[];
     markNotificationsRead: () => void;
+    markNotificationRead: (id: number) => void;
+    clearReadNotifications: () => void;
     cancelOrder: (id: number) => void;
 };
 
@@ -210,7 +223,7 @@ export function useApp() {
 }
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-    const { user, stock, cart, orders, notifications } = useSyncExternalStore(
+    const { user, stock, cart, orders, accounts, notifications } = useSyncExternalStore(
         subscribe,
         getSnapshot,
         getServerSnapshot
@@ -225,6 +238,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     };
 
     const isAdmin = user === ADMIN_EMAIL;
+    const currentAccount = user
+        ? accounts.find((a) => a.email === user) ?? null
+        : null;
 
     const login = (email: string, password: string): string | null => {
         const e = email.trim().toLowerCase();
@@ -248,6 +264,50 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             user: e,
             accounts: [...prev.accounts, { name: name.trim(), email: e, password }],
         }));
+        return null;
+    };
+
+    const updateProfile = (data: {
+        name: string;
+        phone: string;
+        address: string;
+    }): string | null => {
+        if (!user) return "You must be logged in.";
+        if (data.name.trim().length < 2) return "Enter your name.";
+        updateStore((prev) => ({
+            ...prev,
+            accounts: prev.accounts.map((a) =>
+                a.email === prev.user
+                    ? {
+                          ...a,
+                          name: data.name.trim(),
+                          phone: data.phone.trim(),
+                          address: data.address.trim(),
+                      }
+                    : a
+            ),
+        }));
+        notify("Profile saved");
+        return null;
+    };
+
+    const changePassword = (
+        currentPassword: string,
+        newPassword: string
+    ): string | null => {
+        if (!user) return "You must be logged in.";
+        const account = getSnapshot().accounts.find((a) => a.email === user);
+        if (!account || account.password !== currentPassword)
+            return "Current password is incorrect.";
+        if (newPassword.length < 6)
+            return "New password must be at least 6 characters.";
+        updateStore((prev) => ({
+            ...prev,
+            accounts: prev.accounts.map((a) =>
+                a.email === prev.user ? { ...a, password: newPassword } : a
+            ),
+        }));
+        notify("Password updated");
         return null;
     };
     
@@ -308,6 +368,60 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         notify(`${item.emoji} ${item.name} added to order`);
     };
 
+    const mergeEntriesIntoCart = (
+        entries: { itemId: number; qty: number }[],
+        messages: { empty: string; partial: string; full: string }
+    ) => {
+        const snapshot = getSnapshot();
+        let addedAny = false;
+        let partial = false;
+        const nextCart = [...snapshot.cart];
+
+        for (const entry of entries) {
+            const stockItem = snapshot.stock.find((s) => s.id === entry.itemId);
+            if (!stockItem || stockItem.quantity <= 0 || entry.qty <= 0) {
+                partial = true;
+                continue;
+            }
+            const idx = nextCart.findIndex((l) => l.item.id === stockItem.id);
+            const currentQty = idx >= 0 ? nextCart[idx].qty : 0;
+            const targetQty = Math.min(stockItem.quantity, currentQty + entry.qty);
+            if (targetQty < currentQty + entry.qty) partial = true;
+            if (targetQty > currentQty) {
+                addedAny = true;
+                if (idx >= 0) {
+                    nextCart[idx] = { item: stockItem, qty: targetQty };
+                } else {
+                    nextCart.push({ item: stockItem, qty: targetQty });
+                }
+            }
+        }
+
+        if (!addedAny) {
+            notify(messages.empty);
+            return;
+        }
+        updateStore((prev) => ({ ...prev, cart: nextCart }));
+        notify(partial ? messages.partial : messages.full);
+    };
+
+    const addPackageToCart = (entries: { itemId: number; qty: number }[]) =>
+        mergeEntriesIntoCart(entries, {
+            empty: "Items are out of stock or already maxed in order",
+            partial: "Added available package items (some capped by stock)",
+            full: "Package added to order",
+        });
+
+    const reorder = (order: Order) =>
+        mergeEntriesIntoCart(
+            order.lines.map((l) => ({ itemId: l.item.id, qty: l.qty })),
+            {
+                empty: "Items from this order are currently out of stock",
+                partial: `Added available items from ${orderRef(order.id)} (some capped/out of stock)`,
+                full: `Reordered ${orderRef(order.id)}`,
+            }
+        );
+
     const updateQty = (id: number, delta: number) => {
         updateStore((prev) => ({
             ...prev,
@@ -351,6 +465,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 return line ? { ...s, quantity: s.quantity - line.qty } : s;
             }),
             cart: [],
+            notifications: PushNote(
+                prev.notifications,
+                ADMIN_EMAIL,
+                `New order ${orderRef(order.id)} from ${order.customer} (₦${order.total})`
+            ),
         }));
         return order;
     };
@@ -411,13 +530,32 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             ),
         }));
 
+    const markNotificationRead = (id: number) =>
+        updateStore((prev) => ({
+            ...prev,
+            notifications: prev.notifications.map((n) =>
+                n.id === id && n.to === prev.user ? { ...n, read: true } : n
+            ),
+        }));
+
+    const clearReadNotifications = () =>
+        updateStore((prev) => ({
+            ...prev,
+            notifications: prev.notifications.filter(
+                (n) => !(n.to === prev.user && n.read)
+            ),
+        }));
+
     return (
         <AppContext.Provider
             value={{
                 user,
+                currentAccount,
                 isAdmin,
                 login,
                 register,
+                updateProfile,
+                changePassword,
                 logout,
                 markOrdersSeen,
                 updateOrderStatus,
@@ -427,12 +565,16 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 deleteStock,
                 cart,
                 addToCart,
+                addPackageToCart,
+                reorder,
                 removeFromCart,
                 orders,
                 placeOrder,
                 updateQty,
                 notifications,
                 markNotificationsRead,
+                markNotificationRead,
+                clearReadNotifications,
                 cancelOrder,
             }}
         >

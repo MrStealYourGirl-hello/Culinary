@@ -3,14 +3,15 @@
 import { useState } from "react"
 import Link from "next/link";
 import { useApp, STATUS_STYLES, type Order } from "@/components/Providers";
+import OrderProgress from "@/components/OrderProgress";
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500 ";
 export default function OrdersPage() {
-    const { user, cart, updateQty, removeFromCart, placeOrder, orders, cancelOrder } = useApp();
+    const { user, currentAccount, cart, updateQty, removeFromCart, placeOrder, orders, cancelOrder, reorder } = useApp();
     const [confirmed, setConfirmed] = useState<Order | null>(null);
     const [eventDate, setEventDate] = useState("");
-    const [address, setAddress] = useState("");
-    const [phone, setPhone] = useState("");
+    const [address, setAddress] = useState(() => currentAccount?.address ?? "");
+    const [phone, setPhone] = useState(() => currentAccount?.phone ?? "");
     const [notes, setNotes] = useState("");
     const [error, setError] = useState("");
     const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
@@ -142,7 +143,21 @@ export default function OrdersPage() {
                     <span className="text-2xl font-bold text-orange-600">₦{total}</span>
                 </div>
 
-                <h2 className="mb-3 mt-10 text-xl font-semibold">Delivery details</h2>
+                <div className="mb-3 mt-10 flex items-center justify-between gap-2">
+                    <h2 className="text-xl font-semibold">Delivery details</h2>
+                    {(currentAccount?.address || currentAccount?.phone) && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (currentAccount.address) setAddress(currentAccount.address);
+                                if (currentAccount.phone) setPhone(currentAccount.phone);
+                            }}
+                            className="text-xs font-medium text-orange-600 hover:underline"
+                        >
+                            Use saved profile details
+                        </button>
+                    )}
+                </div>
                 <div className="grid gap-3">
                     <div>
                         <label className="mb-1 block text-sm font-medium">Event / Delivery Date</label>
@@ -218,10 +233,17 @@ export default function OrdersPage() {
                         </span>
                     ))}
                 </div>
-                <div className="mt-3 flex items-center gap-4 text-sm">
+                <OrderProgress status={o.status} />
+                <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
                     <Link href={`/receipt/${o.id}`} className="text-orange-600 hover:underline">
                         🧾 Receipt
                     </Link>
+                    <button
+                        onClick={() => reorder(o)}
+                        className="text-orange-600 hover:underline"
+                    >
+                        🔄 Reorder
+                    </button>
                     {o.status === "Pending" && (
                         confirmCancelId === o.id ? (
                             <span className="flex items-center gap-2">

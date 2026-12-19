@@ -5,7 +5,7 @@ import Link from "next/link";
 import {useApp, orderRef, ORDER_STATUSES, STATUS_STYLES,} from "@/components/Providers";
 
 export default function HistoryPage() {
-    const { user, orders } = useApp();
+    const { user, orders, reorder } = useApp();
     const [filter, setFilter ] = useState("All");
 
     if (!user) {
@@ -72,9 +72,17 @@ return (
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[o.status]}`}>
                         {o.status}
                     </span>
-                    <Link href={`/receipt/${o.id}`} className="text-sm text-orange-600 hover:underline">
-                         🧾 Receipt
-                    </Link>
+                    <div className="flex items-center gap-4 text-sm">
+                        <button
+                            onClick={() => reorder(o)}
+                            className="text-orange-600 hover:underline"
+                        >
+                            🔄 Reorder
+                        </button>
+                        <Link href={`/receipt/${o.id}`} className="text-orange-600 hover:underline">
+                            🧾 Receipt
+                        </Link>
+                    </div>
                 </div>
             </div>
         ))}

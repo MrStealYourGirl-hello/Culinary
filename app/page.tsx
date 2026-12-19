@@ -16,8 +16,10 @@ export default function Home() {
           Home of Tasty Treats and confectionaries
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-gray-600">Snacks, Baking, exquisite dishes and much more.</p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link href="/login" className="rounded-md border border-orange-600 px-6 py-3 font-medium text-orange-600 hover:bg-orange-50">Log in </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/stock" className="rounded-md bg-orange-600 px-6 py-3 font-medium text-white hover:bg-orange-500">Browse stock</Link>
+          <Link href="/packages" className="rounded-md border border-orange-600 px-6 py-3 font-medium text-orange-600 hover:bg-orange-50">Event packages</Link>
+          <Link href="/login" className="rounded-md border border-orange-600 px-6 py-3 font-medium text-orange-600 hover:bg-orange-50">Log in</Link>
         </div>
       </section>
 

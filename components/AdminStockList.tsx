@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useApp } from "./Providers";
 import type { Item } from "@/data/stock";
+import ImageUpload from "./ImageUpload";
+import ItemImage from "./ItemImage";
+
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
 
@@ -17,6 +20,7 @@ export default function AdminStockList() {
         category: "",
         quantity: "",
         price: "",
+        image: "",
     });
 
     const startEdit = (i: Item) => {
@@ -29,6 +33,7 @@ export default function AdminStockList() {
             category: i.category,
             quantity: String(i.quantity),
             price: String(i.price),
+            image: i.image ?? "",
         });
     };
     
@@ -47,6 +52,7 @@ export default function AdminStockList() {
             category: form.category.trim(),
             quantity, 
             price,
+            image: form.image || undefined,
         });
         setError("");
         setEditId(null);
@@ -101,6 +107,12 @@ export default function AdminStockList() {
                            value={form.price}
                            onChange={(e) => setForm({ ...form, price: e.target.value })}
                         />
+                        <ImageUpload
+                          value={form.image}
+                          onChange={(url) =>
+                            setForm({...form, image:url})
+                          }
+                        />
                     </div>
                     {error && (
                         <p className="mt-3 rounded-md bg-red-50 p-2 text-sm text-red-600">
@@ -118,13 +130,21 @@ export default function AdminStockList() {
                 </div>
                ) : (
                 <div key={i.id} className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4 shadow-sm">
-                    <div>
-                        <p className="font-medium">
-                            {i.emoji} {i.name}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                            {i.category} . {i.quantity} units . ₦{i.price}
-                        </p>
+                    <div className="flex items-center gap-3">
+                        <ItemImage
+                           image={i.image}
+                           emoji={i.emoji}
+                           name={i.name}
+                           className="h-12 w-12 rounded-md text-2xl"
+                        />
+                        <div>
+                            <p className="font-medium">
+                                {i.name}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                                {i.category} . {i.quantity} units . ₦{i.price}
+                            </p>
+                        </div>
                     </div>
                     <div className="flex items-center gap-3 text-sm">
                         {confirmId === i.id ? (

@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link";
 import { useApp, STATUS_STYLES, type Order } from "@/components/Providers";
 import OrderProgress from "@/components/OrderProgress";
+import ItemImage from "@/components/ItemImage";
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500 ";
 export default function OrdersPage() {
@@ -114,7 +115,12 @@ export default function OrdersPage() {
                     {cart.map((l) => (
                         <div key={l.item.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3 last:border-b-0">
                            <div className="flex items-center gap-3">
-                                <span className="text-3xl">{l.item.emoji}</span>
+                                <ItemImage
+                                  image={l.item.image}
+                                  emoji={l.item.emoji}
+                                  name={l.item.name}
+                                  className="h-12 w-12 rounded-md text-2xl"
+                                />
                             <div>
                             <p className="font-medium">{l.item.name}</p>
                             <p className="text-sm text-gray-600">₦{l.item.price} each</p>

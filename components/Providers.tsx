@@ -212,6 +212,7 @@ type AppState = {
     markNotificationRead: (id: number) => void;
     clearReadNotifications: () => void;
     cancelOrder: (id: number) => void;
+    setSessionUser: (email: string | null) => void;
 };
 
 const AppContext = createContext<AppState | null>(null);
@@ -479,6 +480,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 ...prev,
                 orders: prev.orders.map((o) => ({ ...o, seen: true})),
             }));
+    const setSessionUser = (email: string | null) => {
+       updateStore((prev) => ({ ...prev, user: email }));
+    };
 
     const updateOrderStatus = (id: number, status: OrderStatus) => {
         updateStore((prev) => {
@@ -576,6 +580,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 markNotificationRead,
                 clearReadNotifications,
                 cancelOrder,
+                setSessionUser,
             }}
         >
             {children}

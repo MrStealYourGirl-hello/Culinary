@@ -5,6 +5,7 @@ export type Item = {
     category: string;
     quantity: number;
     price: number;
+    image? : string;
 };
 
 export const stock: Item[] = [

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useApp } from "@/components/Providers";
 import AddToCartButton from "@/components/AddToCartButton";
+import ItemImage from "@/components/ItemImage";
 
 type SortOption = "default" | "price-asc" | "price-desc" | "name-asc";
 type PriceRange = "all" | "under-2500" | "2500-4000" | "above-4000";
@@ -145,9 +146,13 @@ export default function StockPage() {
                                 item.quantity === 0 ? "opacity-60" : ""
                             }`}
                         >
-                            <div className="mb-3 flex h-24 items-center justify-center rounded-lg bg-orange-50 text-5xl">
-                                {item.emoji}
-                            </div>
+                            <ItemImage 
+                               image={item.image}
+                               emoji={item.emoji} 
+                               name={item.name}
+                               className="mb-3 flex h-32 w-full rounded-lg text-5xl"
+                            />
+
                             <h3 className="font-semibold">{item.name}</h3>
                             <p className="text-xs text-gray-500">{item.category}</p>
                             <div className="mt-2 flex items-center justify-between">

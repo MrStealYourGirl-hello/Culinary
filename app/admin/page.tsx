@@ -6,9 +6,12 @@ import { useApp } from "@/components/Providers";
 import AdminStockList from "@/components/AdminStockList";
 import AdminOrders from "@/components/AdminOrders";
 import AdminDashboard from "@/components/AdminDashboard";
+import { useAuth } from "@/components/AuthProvider";
+import ImageUpload from "@/components/ImageUpload";
 
 export default function AdminPage() {
-    const { isAdmin, stock, addStock } = useApp();
+    const { stock, addStock } = useApp();
+    const { isAdmin, loading } = useAuth();
     const [name, setName] = useState("");
     const [emoji, setEmoji] = useState("📦");
     const [category, setCategory] = useState("");
@@ -16,6 +19,11 @@ export default function AdminPage() {
     const [price, setPrice] = useState("");
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+    const [image, setImage] = useState("");
+
+    if (loading) {
+        return <p className="p-8 text-gray-900">Loading...</p>
+    }
 
     if (!isAdmin) {
         return (
@@ -46,6 +54,7 @@ export default function AdminPage() {
         category: category.trim(),
         quantity: qty,
         price: cost,
+        image: image || undefined,
       });
       setError("");
       setMessage(`✅ "${name.trim()}" added to stock.`);
@@ -54,6 +63,7 @@ export default function AdminPage() {
       setCategory("");
       setQuantity("");
       setPrice("");
+      setImage("");
     };
 
     const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
@@ -85,6 +95,14 @@ export default function AdminPage() {
                       className={input}
                     />
                   </div>
+
+                  <div className="col-span-2">
+                    <ImageUpload
+                       value={image}
+                       onChange={setImage}
+                    />
+                  </div>
+                  
                   <div>
                     <label className="mb-1 block text-sm font-medium">Category</label>
                     <input

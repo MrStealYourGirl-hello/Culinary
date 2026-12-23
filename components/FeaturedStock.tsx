@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useApp } from "./Providers";
 import AddToCartButton from "./AddToCartButton";
+import ItemImage from "./ItemImage";
 
 export default function FeaturedStock() {
     const { stock } = useApp();
@@ -18,9 +19,12 @@ export default function FeaturedStock() {
             <div className="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {items.map((item) => (
                     <div key={item.id} className="flex flex-col rounded-xl bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                        <div className="mb-3 flex h-20 items-center justify-center rounded-lg bg-orange-50 text-4xl">
-                            {item.emoji}
-                        </div>
+                        <ItemImage
+                           image={item.image}
+                           emoji={item.emoji}
+                           name={item.name} 
+                           className="mb-3 h-28 w-full rounded-lg text-4xl"
+                        />
                         <h3 className="font-semibold">{item.name}</h3>
                         <p className="mt-1 text-lg font-bold text-orange-600">
                             ₦{item.price}

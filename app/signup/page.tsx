@@ -3,12 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useApp } from "@/components/Providers";
+import { useAuth } from "@/components/AuthProvider";
+
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
 
 export default function SignupPage() {
-    const { register } = useApp();
+    const { register } = useAuth();
+    const [busy, setBusy] = useState(false);
+    const [info, setInfo] = useState("");
     const router = useRouter();
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -17,7 +20,7 @@ export default function SignupPage() {
     const [show, setShow] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (name.trim().length < 2) return setError("Enter your name.");
         if (!email.includes("@") || !email.includes("."))
@@ -25,9 +28,16 @@ export default function SignupPage() {
         if (password.length < 6)
             return setError("Password must be at least 6 characters.");
         if (password !== confirm) return setError("Passwords don't match.");
-
-        const err = register(name, email, password);
-        if (err) return setError(err);
+        
+        setError("");
+        setBusy(true);
+        const result = await register(name, email, password);
+        setBusy(false);
+        if (result.error) return setError(result.error);
+        if (result.needsConfirmation)
+          return setInfo(
+            "Account created! Check your email, tap the confirmation link, then log in."
+        );
         router.push("/stock");
     };
 
@@ -86,9 +96,15 @@ export default function SignupPage() {
                     {error}
                 </p>
               )}
+               
+               {info && (
+                 <p className="mb-4 rounded-md bg-green-50 p-2 text-sm text-green-700">
+                  {info}
+                 </p>
+               )}
 
-              <button className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500">
-                Sign up
+              <button disabled={busy} className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500 disabled:opacity-60">
+                {busy ? "Creating account..." : "Sign up"}
               </button>
 
               <p className="mt-4 text-center text-sm text-gray-700">

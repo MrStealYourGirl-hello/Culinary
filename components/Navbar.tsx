@@ -6,9 +6,11 @@ import Link from "next/link";
 import { useApp } from "./Providers";
 import NotificationBell from "./NotificationBell";
 import CartDrawer from "./CartDrawer";
+import { useAuth } from "./AuthProvider";
 
 export default function Navbar() {
-    const { user, isAdmin, logout, cart, orders } = useApp();
+    const { user, cart, orders } = useApp();
+    const { isAdmin, logout } = useAuth();
     const newOrders = orders.filter((o) => !o.seen).length;
     const [open, setOpen] = useState(false);
     const [cartOpen, setCartOpen] = useState(false);

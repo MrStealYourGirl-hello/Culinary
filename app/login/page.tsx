@@ -3,24 +3,27 @@
 import { useState } from "react";
 import Link from "next/link";  
 import { useRouter } from "next/navigation";
-import { useApp } from "@/components/Providers";
+import { useAuth } from "@/components/AuthProvider";
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
 
 export default function LoginPage() {
-    const { login } = useApp();
+    const { login } = useAuth();
+    const [busy, setBusy] = useState(false);
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [show, setShow] = useState(false);
     const [error, setError] = useState("");
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@")) return setError("Enter a valid email address.");
-    if (!password)
-        return setError("Enter your password.");
-    const err = login(email, password);
+    if (!password) return setError("Enter your password.");
+    setError("");
+    setBusy(true);
+    const err = await login(email, password);
+    setBusy(false);
     if (err) return setError(err);
     router.push("/stock");
     };
@@ -61,7 +64,9 @@ export default function LoginPage() {
                 {error && (
                     <p className="mb-4 rounded-md bg-red-50 p-2 text-sm text-red-600">{error}</p>
                 )}
-                <button className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500"> Log in </button>
+                <button disabled={busy} className="w-full rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500 disabled:opacity-60"> 
+                    {busy ? "Logging in..." : "Log in"}
+                </button>
 
                 <p className="mt-4 text-center text-sm text-gray-700">
                     New here?{" "}

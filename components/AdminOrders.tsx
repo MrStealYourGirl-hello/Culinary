@@ -6,6 +6,7 @@ import {
     useApp,
     orderRef,
     ORDER_STATUSES,
+    PAYMENT_STYLES,
     STATUS_STYLES,
     type Order,
     type OrderStatus,
@@ -63,6 +64,13 @@ function OrderCard({ o, isNew }: { o: Order; isNew?: boolean }) {
                     >
                         {o.status}
                     </span>
+                    <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            PAYMENT_STYLES[o.paymentStatus]
+                        }`}
+                    >
+                        {o.paymentStatus}
+                    </span>
                     {o.status !== "Cancelled" && (
                         <select
                             aria-label={`Update status for ${orderRef(o.id)}`}
@@ -102,6 +110,8 @@ function exportOrdersCsv(orders: Order[]) {
         "Placed Date",
         "Customer",
         "Status",
+        "Payment Status",
+        "Payment Ref",
         "Event Date",
         "Phone",
         "Address",
@@ -113,6 +123,8 @@ function exportOrdersCsv(orders: Order[]) {
         o.date,
         o.customer,
         o.status,
+        o.paymentStatus,
+        o.paymentRef ?? "",
         o.delivery.eventDate,
         o.delivery.phone,
         o.delivery.address,

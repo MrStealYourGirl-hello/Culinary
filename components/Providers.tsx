@@ -5,6 +5,13 @@ import { stock as initialStock, type Item } from "@/data/stock";
 
 export type CartLine = { item: Item; qty: number };
 export type OrderStatus = "Pending" | "Confirmed" | "Preparing" | "Delivered" | "Cancelled";
+export type PaymentStatus = "Unpaid" | "Paid" | "Failed";
+
+export const PAYMENT_STYLES: Record<PaymentStatus, string> = {
+    Unpaid: "bg-yellow-100 text-yellow-800",
+    Paid: "bg-green-100 text-green-700",
+    Failed: "bg-red-100 text-red-700",
+};
 
 export const ORDER_STATUSES: OrderStatus[] = [
     "Pending",
@@ -34,6 +41,8 @@ export type Order = {
     customer: string;
     seen: boolean;
     status: OrderStatus;
+    paymentStatus: PaymentStatus;
+    paymentRef?: string;
     delivery: Delivery;
     lines: CartLine[];
     total: number;
@@ -141,6 +150,8 @@ function getSnapshot(): PersistedState {
                     customer: o.customer ?? "unknown",
                     seen: o.seen ?? true,
                     status: o.status ?? "Pending",
+                    paymentStatus: o.paymentStatus ?? "Paid",
+                    paymentRef: o.paymentRef,
                     delivery: o.delivery ?? { 
                         eventDate: "",
                         address: "",
@@ -202,7 +213,9 @@ type AppState = {
     reorder: (order: Order) => void;
     removeFromCart: (id: number) => void;
     orders: Order[];
-    placeOrder: (delivery: Delivery) => Order | null;
+    placeOrder: (delivery: Delivery, paymentStatus?: PaymentStatus) => Order | null;
+    markOrderPaid: (id: number, reference: string) => void;
+    markOrderPaymentFailed: (id: number) => void;
     updateOrderStatus: (id: number, status: OrderStatus) => void;
     updateQty: (id: number, delta: number) => void;
     updateStock: (id: number, data: Omit<Item, "id">) => void;
@@ -455,7 +468,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         }));
     };
 
-    const placeOrder = (delivery: Delivery): Order | null => {
+    const placeOrder = (
+        delivery: Delivery,
+        paymentStatus: PaymentStatus = "Unpaid"
+    ): Order | null => {
         const current = getSnapshot();
         if (current.cart.length === 0) return null;
         const total = current.cart.reduce((sum, l) => sum + l.item.price * l.qty, 0);
@@ -464,6 +480,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             customer: current.user ?? "unknown",
             seen: false,
             status: "Pending",
+            paymentStatus,
             delivery,
             lines: current.cart,
             total,
@@ -485,6 +502,28 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             ),
         }));
         return order;
+    };
+
+    const markOrderPaid = (id: number, reference: string) => {
+        updateStore((prev) => ({
+            ...prev,
+            orders: prev.orders.map((o) =>
+                o.id === id
+                    ? { ...o, paymentStatus: "Paid", paymentRef: reference }
+                    : o
+            ),
+        }));
+    };
+
+    const markOrderPaymentFailed = (id: number) => {
+        updateStore((prev) => ({
+            ...prev,
+            orders: prev.orders.map((o) =>
+                o.id === id && o.paymentStatus !== "Paid"
+                    ? { ...o, paymentStatus: "Failed" }
+                    : o
+            ),
+        }));
     };
 
     const markOrdersSeen = () => 
@@ -586,6 +625,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 removeFromCart,
                 orders,
                 placeOrder,
+                markOrderPaid,
+                markOrderPaymentFailed,
                 updateQty,
                 notifications,
                 markNotificationsRead,

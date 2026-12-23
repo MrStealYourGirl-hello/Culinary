@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useApp, orderRef, STATUS_STYLES } from "@/components/Providers";
+import { useApp, orderRef, PAYMENT_STYLES, STATUS_STYLES } from "@/components/Providers";
 import { useAuth } from "@/components/AuthProvider";
 import OrderProgress from "@/components/OrderProgress";
 
@@ -59,6 +59,20 @@ export default function ReceiptPage() {
                             {order.status}
                         </span>
                     </p>
+                    <p>
+                        <span className="text-gray-600">Payment</span>
+                        <br />
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${PAYMENT_STYLES[order.paymentStatus]}`}>
+                            {order.paymentStatus}
+                        </span>
+                    </p>
+                    {order.paymentRef && (
+                        <p className="col-span-2 break-all">
+                            <span className="text-gray-600">Paystack reference</span>
+                            <br />
+                            <strong>{order.paymentRef}</strong>
+                        </p>
+                    )}
                 </div>
 
                 <div className="no-print border-b pb-4">

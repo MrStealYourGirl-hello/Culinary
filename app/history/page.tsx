@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {useApp, orderRef, ORDER_STATUSES, STATUS_STYLES,} from "@/components/Providers";
+import { useApp, orderRef, ORDER_STATUSES, PAYMENT_STYLES, STATUS_STYLES } from "@/components/Providers";
 
 export default function HistoryPage() {
     const { user, orders, reorder } = useApp();
@@ -68,11 +68,21 @@ return (
                 <p className="mt-2 text-sm">
                     {o.lines.map((l) => `${l.item.name} x ${l.qty}`).join(", ")}
                 </p>
-                <div className="mt-3 flex items-center justify-between">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[o.status]}`}>
-                        {o.status}
-                    </span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[o.status]}`}>
+                            {o.status}
+                        </span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${PAYMENT_STYLES[o.paymentStatus]}`}>
+                            {o.paymentStatus}
+                        </span>
+                    </div>
                     <div className="flex items-center gap-4 text-sm">
+                        {o.paymentStatus !== "Paid" && o.status !== "Cancelled" && (
+                            <Link href={`/payment?orderId=${o.id}`} className="font-medium text-orange-600 hover:underline">
+                                💳 Pay now
+                            </Link>
+                        )}
                         <button
                             onClick={() => reorder(o)}
                             className="text-orange-600 hover:underline"

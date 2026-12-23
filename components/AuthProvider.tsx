@@ -51,37 +51,44 @@ export default function AuthProvider({
 
     useEffect(() => {
         let cancelled = false;
+        let latestReq = 0;
 
         const syncSession = async (session: Session | null) => {
+            const reqId = ++latestReq;
             const userId = session?.user.id ?? null;
             const userEmail = session?.user.email?.toLowerCase() ?? null;
             setUserRef.current(userEmail);
 
             if (!userId) {
-                if (!cancelled) {
+                if (!cancelled && reqId === latestReq) {
                     setProfile(null);
                     setLoading(false);
                 }
                 return;
             }
 
-            const { data } = await supabase
+            const { data, error } = await supabase
                 .from("profile")
                 .select("id, name, email, role")
                 .eq("id", userId)
                 .maybeSingle();
 
-            if (!cancelled) {
-                setProfile((data as Profile) ?? null);
+            if (cancelled || reqId !== latestReq) return;
+            if (error) {
+                console.error("Failed to load profile:", error.message);
                 setLoading(false);
+                return;
             }
+            setProfile((data as Profile) ?? null);
+            setLoading(false);
         };
 
         supabase.auth.getSession().then(({ data }) => {
             syncSession(data.session);
         });
 
-        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === "TOKEN_REFRESHED" && !session) return;
             syncSession(session);
         });
 

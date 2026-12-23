@@ -275,19 +275,31 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     }): string | null => {
         if (!user) return "You must be logged in.";
         if (data.name.trim().length < 2) return "Enter your name.";
-        updateStore((prev) => ({
-            ...prev,
-            accounts: prev.accounts.map((a) =>
-                a.email === prev.user
-                    ? {
-                          ...a,
+        updateStore((prev) => {
+            const exists = prev.accounts.some((a) => a.email === prev.user);
+            const nextAccounts = exists
+                ? prev.accounts.map((a) =>
+                      a.email === prev.user
+                          ? {
+                                ...a,
+                                name: data.name.trim(),
+                                phone: data.phone.trim(),
+                                address: data.address.trim(),
+                            }
+                          : a
+                  )
+                : [
+                      ...prev.accounts,
+                      {
                           name: data.name.trim(),
+                          email: prev.user!,
+                          password: "",
                           phone: data.phone.trim(),
                           address: data.address.trim(),
-                      }
-                    : a
-            ),
-        }));
+                      },
+                  ];
+            return { ...prev, accounts: nextAccounts };
+        });
         notify("Profile saved");
         return null;
     };
@@ -481,7 +493,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 orders: prev.orders.map((o) => ({ ...o, seen: true})),
             }));
     const setSessionUser = (email: string | null) => {
-       updateStore((prev) => ({ ...prev, user: email }));
+        updateStore((prev) => (prev.user === email ? prev : { ...prev, user: email }));
     };
 
     const updateOrderStatus = (id: number, status: OrderStatus) => {

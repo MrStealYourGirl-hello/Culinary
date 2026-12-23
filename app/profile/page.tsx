@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useApp, type Account } from "@/components/Providers";
+import { useAuth } from "@/components/AuthProvider";
 
 const input =
     "w-full rounded-md border border-gray-300 bg-white p-2.5 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
@@ -184,8 +185,19 @@ function ProfileForms({ account }: { account: Account }) {
 
 export default function ProfilePage() {
     const { user, currentAccount } = useApp();
+    const { profile, loading } = useAuth();
 
-    if (!user || !currentAccount) {
+    if (loading) {
+        return <p className="p-8 text-gray-900">Loading...</p>;
+    }
+
+    const account: Account | null =
+        currentAccount ??
+        (profile
+            ? { name: profile.name, email: profile.email, password: "" }
+            : null);
+
+    if (!user || !account) {
         return (
             <main className="mx-auto max-w-md px-6 py-20 text-center text-gray-900">
                 <div className="text-5xl">🔒</div>
@@ -206,7 +218,7 @@ export default function ProfilePage() {
     return (
         <main className="mx-auto max-w-2xl px-6 py-10 text-gray-900">
             <h1 className="text-3xl font-bold">Your Profile</h1>
-            <ProfileForms key={currentAccount.email} account={currentAccount} />
+            <ProfileForms key={account.email} account={account} />
         </main>
     );
 }

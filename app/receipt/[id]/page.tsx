@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useApp, orderRef, STATUS_STYLES } from "@/components/Providers";
+import { useAuth } from "@/components/AuthProvider";
 import OrderProgress from "@/components/OrderProgress";
 
 export default function ReceiptPage() {
     const { id } = useParams<{ id: string }>();
-    const { user, isAdmin, orders } = useApp();
+    const { user, isAdmin: appIsAdmin, orders } = useApp();
+    const { isAdmin: authIsAdmin } = useAuth();
+    const isAdmin = appIsAdmin || authIsAdmin;
     const order = orders.find((o) => String(o.id) === id);
 
     if (!user || !order || (order.customer !== user && !isAdmin)) {

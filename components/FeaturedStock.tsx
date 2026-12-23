@@ -10,7 +10,7 @@ export default function FeaturedStock() {
     const items = stock.filter((i) => i.quantity > 0).slice(0, 4);
 
     return (
-        <section className="bg-orange-50 px-6 py-14 text-gray-900">
+        <section className="px-6 py-14 text-gray-900">
             <h2 className="text-center text-2xl font-semibold">Available now</h2>
             <p className="mb-8 mt-1 text-center text-gray-700">
                 A quick look at what&apos;s in store.

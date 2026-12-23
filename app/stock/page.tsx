@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useApp } from "@/components/Providers";
 import AddToCartButton from "@/components/AddToCartButton";
 import ItemImage from "@/components/ItemImage";
+import PageBackground from "@/components/PageBackground";
 
 type SortOption = "default" | "price-asc" | "price-desc" | "name-asc";
 type PriceRange = "all" | "under-2500" | "2500-4000" | "above-4000";
@@ -56,7 +57,8 @@ export default function StockPage() {
     };
 
     return (
-        <main className="mx-auto max-w-5xl px-6 py-10 text-gray-900">
+        <main className="relative isolate mx-auto max-w-5xl overflow-hidden px-6 py-10 text-gray-900">
+            <PageBackground/>
             <h1 className="text-3xl font-bold">Items Available</h1>
             <p className="mb-6 mt-1 text-gray-700">Log in to add items to your order.</p>
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import PageBackground from "@/components/PageBackground";
 
 
 const input = "w-full rounded-md border border-gray-300 bg-white p-2.5 text-gray-900 placeholder-gray-400 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200";
@@ -42,7 +43,9 @@ export default function SignupPage() {
     };
 
     return (
-        <main className="flex min-h-[80vh] items-center justify-center bg-orange-50 px-4 py-8">
+        <main className="relative isolate flex min-h-[80vh] items-center justify-center overflow-hidden px-4 py-8">
+          <PageBackground />
+          
             <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl bg-white p-8 text-gray-900 shadow-lg">
               <div className="mb-6 text-center">
                  <div className="text-4xl">🍽️</div>

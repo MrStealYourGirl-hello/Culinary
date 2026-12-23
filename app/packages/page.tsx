@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/Providers";
+import PageBackground from "@/components/PageBackground";
 
 type PackageTemplate = {
     id: string;
@@ -50,7 +51,8 @@ export default function PackagesPage() {
     const scale = Math.max(1, guests) / 10;
 
     return (
-        <main className="mx-auto max-w-5xl px-6 py-10 text-gray-900">
+        <main className="relative isolate mx-auto max-w-5xl overflow-hidden px-6 py-10 text-gray-900">
+            <PageBackground />
             <h1 className="text-3xl font-bold">Event Packages & Guest Calculator</h1>
             <p className="mt-1 text-gray-700">
                 Choose your expected guest count to scale quantities and estimate cost per guest.

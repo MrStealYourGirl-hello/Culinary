@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useApp } from "@/components/Providers";
 import PageBackground from "@/components/PageBackground";
+import ItemImage from "@/components/ItemImage";
 
 type PackageTemplate = {
     id: string;
     name: string;
-    emoji: string;
+    image: string;
     desc: string;
     itemsPer10Guests: { itemId: number; qty: number }[];
 };
@@ -17,14 +19,14 @@ const PACKAGES: PackageTemplate[] = [
     {
         id: "snack-box",
         name: "Snack & Refreshment Mix",
-        emoji: "🌯",
+        image: "/images/package-snacks.jpg",
         desc: "Ideal for meetings, workshops, and quick gatherings.",
         itemsPer10Guests: [{ itemId: 4, qty: 10 }],
     },
     {
         id: "main-feast",
         name: "Main Meal Feast",
-        emoji: "🍛",
+        image: "/images/package-feast.jpg",
         desc: "Hearty rice plates paired with fresh chicken portions.",
         itemsPer10Guests: [
             { itemId: 1, qty: 10 },
@@ -34,7 +36,7 @@ const PACKAGES: PackageTemplate[] = [
     {
         id: "full-event",
         name: "Complete Event Combo",
-        emoji: "🎉",
+        image: "/images/package-combo.jpg",
         desc: "Full starter snacks plus main dishes for celebrations.",
         itemsPer10Guests: [
             { itemId: 1, qty: 10 },
@@ -129,7 +131,15 @@ export default function PackagesPage() {
                             className="flex flex-col justify-between rounded-xl border bg-white p-6 shadow-sm"
                         >
                             <div>
-                                <div className="text-4xl">{pkg.emoji}</div>
+                                <div className="relative mb-3 h-40 w-full overflow-hidden rounded-lg">
+                                    <Image
+                                        src={pkg.image}
+                                        alt={pkg.name}
+                                        fill
+                                        sizes="(max-width: 768px) 100vw, 33vw"
+                                        className="object-cover"
+                                    />
+                                </div>
                                 <h2 className="mt-3 text-xl font-bold">{pkg.name}</h2>
                                 <p className="mt-1 text-sm text-gray-600">{pkg.desc}</p>
 
@@ -144,8 +154,18 @@ export default function PackagesPage() {
                                                 key={item.id}
                                                 className="flex items-center justify-between gap-2"
                                             >
-                                                <span>
-                                                    {item.emoji} {item.name} × {neededQty}
+                                                <span className="flex items-center gap-2">
+                                                    {item.image && (
+                                                        <ItemImage
+                                                            image={item.image}
+                                                            emoji=""
+                                                            name={item.name}
+                                                            className="h-6 w-6 shrink-0 rounded"
+                                                        />
+                                                    )}
+                                                    <span>
+                                                        {item.name} × {neededQty}
+                                                    </span>
                                                 </span>
                                                 <span
                                                     className={`text-xs ${

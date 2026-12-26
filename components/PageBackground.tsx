@@ -4,7 +4,7 @@ export default function PageBackground() {
     return (
         <>
           <Image
-             src="/images/BABCKK.jpg"
+             src="/images/Background.png"
              alt=""
              fill
              priority

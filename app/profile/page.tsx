@@ -22,10 +22,10 @@ function ProfileForms({ account }: { account: Account }) {
     const [pwdError, setPwdError] = useState("");
     const [pwdSaved, setPwdSaved] = useState(false);
 
-    const handleProfileSubmit = (e: React.FormEvent) => {
+    const handleProfileSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setProfileSaved(false);
-        const err = updateProfile({ name, phone, address });
+        const err = await updateProfile({ name, phone, address });
         if (err) {
             setProfileError(err);
             return;
@@ -34,14 +34,14 @@ function ProfileForms({ account }: { account: Account }) {
         setProfileSaved(true);
     };
 
-    const handlePasswordSubmit = (e: React.FormEvent) => {
+    const handlePasswordSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setPwdSaved(false);
         if (newPwd !== confirmPwd) {
             setPwdError("New passwords don't match.");
             return;
         }
-        const err = changePassword(currentPwd, newPwd);
+        const err = await changePassword(currentPwd, newPwd);
         if (err) {
             setPwdError(err);
             return;

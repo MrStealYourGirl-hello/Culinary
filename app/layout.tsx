@@ -10,7 +10,7 @@ import AuthProvider from "@/components/AuthProvider";
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
-  title: "catering service",
+  title: "Isha's Delights",
   description: "Browse stock and place orders",
 };
 

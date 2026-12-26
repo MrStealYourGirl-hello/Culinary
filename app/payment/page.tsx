@@ -173,7 +173,7 @@ function PaymentContent() {
                                 Payment successful!
                             </h1>
                             <p className="mt-1 text-sm text-gray-600">
-                                Thank you for your order with Catering Service.
+                                Thank you for ordering with Isha&apos;s Delights.
                             </p>
                             <div className="mt-5 space-y-1.5 rounded-lg bg-orange-50 p-4 text-left text-sm">
                                 <p>

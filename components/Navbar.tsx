@@ -7,6 +7,7 @@ import { useApp } from "./Providers";
 import NotificationBell from "./NotificationBell";
 import CartDrawer from "./CartDrawer";
 import { useAuth } from "./AuthProvider";
+import Logo from "./Logo";
 
 export default function Navbar() {
     const { user, cart, orders } = useApp();
@@ -20,17 +21,17 @@ export default function Navbar() {
 
     return (
         <>
-            <nav className="sticky top-0 z-10 bg-neutral-900 px-6 py-4 text-white shadow">
-                <div className="relative mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-                    <Link href="/" onClick={close} className="text-xl font-bold text-orange-400">
-                        🍽️ Catering Service
+            <nav className="sticky top-0 z-10 bg-[#000000] px-6 py-4 text-white shadow">
+                <div className="relative mx-auto flex max-w-5xl items-center justify-between px-4 py-2">
+                    <Link href="/" onClick={close} aria-label="Isha's Delights home">
+                      <Logo className="h-10 w-auto rounded-md" />
                     </Link>
 
                     <button onClick={() => setOpen(!open)} className="text-2xl md:hidden" aria-label="Menu">
                         {open ? "Χ" : "≡"}
                     </button>
 
-                    <div className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-full flex-col bg-neutral-900 px-6 pb-4 text-sm md:static md:flex md:flex-row md:items-center md:gap-5 md:p-0`}>
+                    <div className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-full flex-col bg-[#000000]  px-6 pb-4 text-sm md:static md:flex md:flex-row md:items-center md:gap-5 md:p-0`}>
                         <Link href="/stock" onClick={close} className={link}>Stock</Link>
                         <Link href="/packages" onClick={close} className={link}>Packages</Link>
                         <Link href="/orders" onClick={close} className={link}>

@@ -14,6 +14,7 @@ export default function AdminStockList() {
     const [editId, setEditId] = useState<number | null>(null);
     const [confirmId, setConfirmId] = useState<number | null>(null);
     const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
     const [form, setForm] = useState({
         name: "",
         emoji: "",
@@ -37,7 +38,7 @@ export default function AdminStockList() {
         });
     };
     
-    const save = (id: number) => {
+    const save = async (id: number) => {
         const quantity = Number(form.quantity);
         const price = Number(form.price);
         if (!form.name.trim() || !form.category.trim())
@@ -46,7 +47,8 @@ export default function AdminStockList() {
             return setError("Quantity must be a whole number, 0 or more.");
         if (!(price > 0)) return setError("Price must be greater than 0.");
 
-        updateStock(id, {
+        setBusy(true);
+        const err = await updateStock(id, {
             name: form.name.trim(),
             emoji: form.emoji.trim() || "📦",
             category: form.category.trim(),
@@ -54,6 +56,9 @@ export default function AdminStockList() {
             price,
             image: form.image || undefined,
         });
+        setBusy(false);
+        if (err) return setError(err);
+
         setError("");
         setEditId(null);
     };
@@ -120,8 +125,8 @@ export default function AdminStockList() {
                         </p>
                     )}
                     <div className="mt-3 flex gap-2">
-                        <button onClick={() => save(i.id)} className="rounded-md bg-orange-600 px-4 py-1.5 text-sm text-white hover:bg-orange-500">
-                            Save
+                        <button disabled={busy} onClick={() => save(i.id)} className="rounded-md bg-orange-600 px-4 py-1.5 text-sm text-white hover:bg-orange-500 disabled:opacity-60">
+                            {busy ? "Saving..." : "Save"}
                         </button>
                         <button onClick={() => setEditId(null)} className="rounded-md border px-4 py-1.5 text-sm hover:bg-orange-50">
                             Cancel
@@ -150,8 +155,8 @@ export default function AdminStockList() {
                         {confirmId === i.id ? (
                             <>
                               <span className="text-gray-700">Delete?</span>
-                              <button onClick={() => {
-                                deleteStock(i.id);
+                              <button onClick={async () => {
+                                await deleteStock(i.id);
                                 setConfirmId(null);
                               }} className="rounded-md bg-red-600 px-3 py-1 text-white hover:bg-red-500">
                                 Yes

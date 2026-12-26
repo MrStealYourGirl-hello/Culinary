@@ -16,6 +16,7 @@ export default function OrdersPage() {
     const [phone, setPhone] = useState(() => currentAccount?.phone ?? "");
     const [notes, setNotes] = useState("");
     const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
     const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
 
         if (!user) {
@@ -35,14 +36,14 @@ export default function OrdersPage() {
     const total = cart.reduce((sum, l) => sum + l.item.price * l.qty, 0);
     const myOrders = orders.filter((o) => o.customer === user);
 
-    const handlePlace = () => {
+    const handlePlace = async () => {
         if (!eventDate) return setError("Please select an event or delivery date.");
         if (eventDate < today) return setError("The date cannot be in the past.");
         if (address.trim().length < 5) return setError("Please enter a delivery address.");
         if (phone.replace(/\D/g, "").length < 7) return setError("Please enter a valid phone number.");
 
-
-        const order = placeOrder(
+        setBusy(true);
+        const order = await placeOrder(
             {
                 eventDate,
                 address: address.trim(),
@@ -51,6 +52,7 @@ export default function OrdersPage() {
             },
             "Unpaid"
         );
+        setBusy(false);
         if (order) {
           setError("");
           setEventDate("");
@@ -173,8 +175,8 @@ export default function OrdersPage() {
                     <p className="mt-3 rounded-md bg-red-50 p-2 text-sm text-red-600">{error}</p>
                 )}
 
-                <button onClick={handlePlace} className="mt-4 w-full rounded-md bg-orange-600 py-3 font-medium text-white hover:bg-orange-500">
-                    Continue to payment →
+                <button disabled={busy} onClick={handlePlace} className="mt-4 w-full rounded-md bg-orange-600 py-3 font-medium text-white hover:bg-orange-500 disabled:opacity-60">
+                    {busy ? "Creating order..." : "Continue to payment →"}
                 </button>
             </div>  
         )}

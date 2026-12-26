@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Logo from "./Logo";
 
 const iconProps = {
     width: 20,
@@ -57,12 +58,10 @@ const socials = [
 
 export default function Footer() {
     return (
-        <footer className="bg-neutral-900 text-gray-300">
+        <footer className="bg-[#000000] text-gray-300">
             <div className="mx-auto grid max-w-5xl gap-8 px-6 py-10 sm:grid-cols-3">
                 <div>
-                    <h3 className="text-lg font-bold text-orange-400">
-                       🍽️ Catering Service
-                    </h3>
+                    <Logo className="h-12 w-auto rounded-md"/>
                     <p className="mt-2 text-sm">
                         Available for any kind of event, order in a few taps.
                     </p>
@@ -121,7 +120,7 @@ export default function Footer() {
                     </div>
             </div>
              <div className="border-t border-neutral-800 py-4 text-center text-xs text-gray-400">
-                    © 2026 Catering Service. All rights reserved.
+                    © 2026 Isha&apos;s Delights. All rights reserved.
                 </div>
         </footer>
     );

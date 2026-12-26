@@ -20,6 +20,7 @@ export default function AdminPage() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const [image, setImage] = useState("");
+    const [busy, setBusy] = useState(false);
 
     if (loading) {
         return <p className="p-8 text-gray-900">Loading...</p>
@@ -36,7 +37,7 @@ export default function AdminPage() {
         );
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       setMessage("");
       const qty = Number(quantity);
@@ -45,10 +46,11 @@ export default function AdminPage() {
       if (!name.trim() || !category.trim())
         return setError("Name and category are required.");
       if (!Number.isInteger(qty) || qty < 0)
-        return setError("Quantity must be a whole number, 0 or more.")
-      if(!(cost > 0)) return setError("Price must be greater than 0.")
+        return setError("Quantity must be a whole number, 0 or more.");
+      if (!(cost > 0)) return setError("Price must be greater than 0.");
 
-      addStock({
+      setBusy(true);
+      const err = await addStock({
         name: name.trim(),
         emoji: emoji.trim() || "📦",
         category: category.trim(),
@@ -56,6 +58,9 @@ export default function AdminPage() {
         price: cost,
         image: image || undefined,
       });
+      setBusy(false);
+      if (err) return setError(err);
+
       setError("");
       setMessage(`✅ "${name.trim()}" added to stock.`);
       setName("");
@@ -151,8 +156,8 @@ export default function AdminPage() {
                     <p className="rounded-md bg-green-50 p-2 text-sm text-green-700">{message}</p>
                 )}
 
-                <button className="rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500">
-                    Add item
+                <button disabled={busy} className="rounded-md bg-orange-600 py-2.5 font-medium text-white hover:bg-orange-500 disabled:opacity-60">
+                    {busy ? "Saving..." : "Add item"}
                 </button>
             </form>
            <AdminStockList />

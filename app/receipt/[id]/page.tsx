@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useApp, orderRef, PAYMENT_STYLES, STATUS_STYLES } from "@/components/Providers";
 import { useAuth } from "@/components/AuthProvider";
 import OrderProgress from "@/components/OrderProgress";
+import Logo from "@/components/Logo";
 
 export default function ReceiptPage() {
     const { id } = useParams<{ id: string }>();
@@ -32,7 +33,7 @@ export default function ReceiptPage() {
         <main className="mx-auto max-w-xl px-6 py-10 text-gray-900">
             <div className="receipt rounded-xl border bg-white p-6 shadow-sm">
                 <div className="text-center">
-                    <h1 className="text-2xl font-bold">🍽️ Catering Service</h1>
+                    <Logo className="mx-auto h-20 w-auto rounded-lg" />
                     <p className="text-sm text-gray-600">Order receipt</p>
                 </div>
 
@@ -108,7 +109,7 @@ export default function ReceiptPage() {
                 </div>
 
                 <p className="mt-6 text-center text-sm text-gray-600">
-                    Thank you for choosing Catering Service 🍽️
+                    Thank you for choosing Isha&apos;s Delights.
                 </p>
             </div>
 
